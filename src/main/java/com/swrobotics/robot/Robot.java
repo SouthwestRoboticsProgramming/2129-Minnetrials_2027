@@ -1,80 +1,111 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package com.swrobotics.robot;
 
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
-
-import edu.wpi.first.wpilibj.TimedRobot;
+import com.swrobotics.robot.config.RobotConstants;
+import edu.wpi.first.hal.can.CANStatus;
+import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import org.littletonrobotics.junction.LoggedPowerDistribution;
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
-public class Robot extends TimedRobot {
-  private static final Queue<Runnable> mainThreadOperations = new ConcurrentLinkedQueue<>();
+/**
+ * Main robot lifecycle class using AdvantageKit in logging-only mode.
+ */
+public class Robot extends LoggedRobot {
+    // Required by NTEntry.java to marshal NetworkTables listener callbacks onto the main thread
+    private static final ConcurrentLinkedQueue<Runnable> mainThreadQueue = new ConcurrentLinkedQueue<>();
 
-      public static void runOnMainThread(Runnable runnable) {
-        mainThreadOperations.add(runnable);
+    private final RobotContainer robotContainer;
+    private Command autonomousCommand;
+    private double lastLoopStartSec;
+
+    /**
+     * Queues a task to execute on the main robot thread on the next periodic loop.
+     *
+     * @param runnable task to run on main thread
+     */
+    public static void runOnMainThread(Runnable runnable) {
+        if (runnable != null) {
+            mainThreadQueue.add(runnable);
+        }
     }
-  private Command m_autonomousCommand;
 
-  private final RobotContainer m_robotContainer;
+    public Robot() {
+        super(RobotConstants.kLoopPeriodSec);
 
-  public Robot() {
-    m_robotContainer = new RobotContainer();
-  }
+        Logger.recordMetadata("ProjectName", RobotConstants.kProjectName);
+        Logger.recordMetadata("RuntimeType", getRuntimeType().toString());
 
-  @Override
-  public void robotPeriodic() {
-    CommandScheduler.getInstance().run();
-  }
+        if (RobotConstants.kEnableNT4Logging) {
+            Logger.addDataReceiver(new NT4Publisher());
+        }
+        if (RobotConstants.kEnableFileLogging && isReal()) {
+            Logger.addDataReceiver(new WPILOGWriter());
+        }
+        if (RobotConstants.kEnablePDPLogging && isReal()) {
+            LoggedPowerDistribution.getInstance(RobotConstants.kPDPId, ModuleType.kCTRE);
+        }
 
-  @Override
-  public void disabledInit() {}
+        Logger.start();
 
-  @Override
-  public void disabledPeriodic() {}
-
-  @Override
-  public void disabledExit() {}
-
-  @Override
-  public void autonomousInit() {
-    m_autonomousCommand = m_robotContainer.getAutonomousCommand();
-
-    if (m_autonomousCommand != null) {
-      CommandScheduler.getInstance().schedule(m_autonomousCommand);
+        robotContainer = new RobotContainer();
+        lastLoopStartSec = Timer.getFPGATimestamp();
     }
-  }
 
-  @Override
-  public void autonomousPeriodic() {}
+    @Override
+    public void robotPeriodic() {
+        double now = Timer.getFPGATimestamp();
+        double loopTimeMs = (now - lastLoopStartSec) * 1000.0;
+        lastLoopStartSec = now;
 
-  @Override
-  public void autonomousExit() {}
+        Runnable task;
+        while ((task = mainThreadQueue.poll()) != null) {
+            task.run();
+        }
 
-  @Override
-  public void teleopInit() {
-    if (m_autonomousCommand != null) {
-      m_autonomousCommand.cancel();
+        CommandScheduler.getInstance().run();
+        robotContainer.periodic();
+
+        CANStatus canStatus = RobotController.getCANStatus();
+        Logger.recordOutput("Robot/BatteryVoltage", RobotController.getBatteryVoltage());
+        Logger.recordOutput("Robot/CANUtilizationPercent", canStatus.percentBusUtilization * 100.0);
+        Logger.recordOutput("Robot/LoopTimeMs", loopTimeMs);
     }
-  }
 
-  @Override
-  public void teleopPeriodic() {}
+    @Override
+    public void disabledInit() {
+        robotContainer.onDisabledInit();
+    }
 
-  @Override
-  public void teleopExit() {}
+    @Override
+    public void disabledPeriodic() {
+        robotContainer.onDisabledPeriodic();
+    }
 
-  @Override
-  public void testInit() {
-    CommandScheduler.getInstance().cancelAll();
-  }
+    @Override
+    public void autonomousInit() {
+        autonomousCommand = robotContainer.getAutonomousCommand();
+        if (autonomousCommand != null) {
+            CommandScheduler.getInstance().schedule(autonomousCommand);
+        }
+    }
 
-  @Override
-  public void testPeriodic() {}
+    @Override
+    public void teleopInit() {
+        if (autonomousCommand != null) {
+            autonomousCommand.cancel();
+        }
+        robotContainer.onTeleopInit();
+    }
 
-  @Override
-  public void testExit() {}
+    @Override
+    public void testInit() {
+        CommandScheduler.getInstance().cancelAll();
+    }
 }

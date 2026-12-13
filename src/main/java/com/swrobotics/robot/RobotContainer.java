@@ -1,31 +1,62 @@
 package com.swrobotics.robot;
 
+import com.swrobotics.robot.commands.AutonomousCommands;
 import com.swrobotics.robot.control.ControlBoard;
 import com.swrobotics.robot.subsystems.drive.DriveSubsystem;
 import com.swrobotics.robot.subsystems.scoringArm.ScoringArmSubsystem;
-
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+
+/**
+ * Creates subsystems, binds controls, and provides autonomous selection.
+ */
 public class RobotContainer {
+    public final DriveSubsystem driveSubsystem;
+    public final ScoringArmSubsystem scoringArmSubsystem;
+    public final ControlBoard controlBoard;
 
-  public final DriveSubsystem drive;
-  public final ScoringArmSubsystem scoringArm;
-  public final ControlBoard controlboard;
+    private final LoggedDashboardChooser<Command> autoChooser;
 
-  public RobotContainer() {
+    public RobotContainer() {
+        driveSubsystem = new DriveSubsystem();
+        scoringArmSubsystem = new ScoringArmSubsystem();
+        controlBoard = new ControlBoard(this);
 
-    drive = new DriveSubsystem();
-    scoringArm = new ScoringArmSubsystem();
-    controlboard = new ControlBoard(this);
+        autoChooser = new LoggedDashboardChooser<>("Auto Choices");
+        autoChooser.addDefaultOption("Do Nothing", AutonomousCommands.doNothing());
+        autoChooser.addOption(
+                "Drive Forward, Turn 90, Drive Forward",
+                AutonomousCommands.driveTurnDrive(driveSubsystem));
+    }
 
-  }
+    /**
+     * Returns the selected autonomous command.
+     *
+     * @return autonomous command
+     */
+    public Command getAutonomousCommand() {
+        Command selected = autoChooser.get();
+        return selected != null ? selected : AutonomousCommands.doNothing();
+    }
 
-  public void disabledInit() {
+    public void onDisabledInit() {
+        driveSubsystem.resetLimiters();
+        driveSubsystem.stop();
+    }
 
-  }
+    public void onDisabledPeriodic() {
+        driveSubsystem.resetLimiters();
+    }
 
-  public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
-  }
-  
+    public void onTeleopInit() {
+        driveSubsystem.resetLimiters();
+    }
+
+    /**
+     * Runs once per robot loop to keep scoring slow-drive synced and log controller inputs.
+     */
+    public void periodic() {
+        driveSubsystem.setScoringSlowMode(scoringArmSubsystem.isScoringState());
+        controlBoard.logInputs();
+    }
 }
