@@ -30,8 +30,8 @@ public class Robot extends LoggedRobot {
     Logger.recordMetadata("ProjectName", "SWRobo2026");
 
     if (isReal()) {
-      Logger.addDataReceiver(new WPILOGWriter());
-      Logger.addDataReceiver(new NT4Publisher());
+      // Logger.addDataReceiver(new WPILOGWriter());
+      // Logger.addDataReceiver(new NT4Publisher());
     } else {
       Logger.addDataReceiver(new NT4Publisher());
     }
