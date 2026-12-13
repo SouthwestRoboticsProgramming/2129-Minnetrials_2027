@@ -18,14 +18,12 @@
     {
       "name": "WPIlibUnitTests",
       "workingDirectory": "${workspaceFolder}/build/jni/release",
-      "vmargs": [
-        "-Djava.library.path=${workspaceFolder}/build/jni/release"
-      ],
+      "vmargs": [ "-Djava.library.path=${workspaceFolder}/build/jni/release" ],
       "env": {
-        "LD_LIBRARY_PATH": "${workspaceFolder}/build/jni/release",
+        "LD_LIBRARY_PATH": "${workspaceFolder}/build/jni/release" ,
         "DYLD_LIBRARY_PATH": "${workspaceFolder}/build/jni/release"
       }
-    }
+    },
   ],
   "java.test.defaultConfig": "WPIlibUnitTests",
   "java.import.gradle.annotationProcessing.enabled": false,
@@ -57,110 +55,8 @@
     "javax.smartcardio.*",
     "edu.wpi.first.math.proto.*",
     "edu.wpi.first.math.**.proto.*",
-    "edu.wpi.first.math.**.struct.*"
+    "edu.wpi.first.math.**.struct.*",
   ],
   "java.dependency.enableDependencyCheckup": false,
-  "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable",
-
-  "workbench.colorTheme": "Default Dark Modern",
-  "workbench.colorCustomizations": {
-    "editor.background": "#000000",
-    "editor.foreground": "#FFFFFF",
-    "editorCursor.foreground": "#D8B4FE",
-    "editor.lineHighlightBackground": "#49015b",
-    "editor.selectionBackground": "#8c00ff99",
-    "editorLineNumber.foreground": "#73628A",
-    "editorLineNumber.activeForeground": "#FFFFFF",
-    "sideBar.background": "#000000",
-    "sideBar.foreground": "#FFFFFF",
-    "sideBar.border": "#380064",
-    "sideBarTitle.foreground": "#FFFFFF",
-    "activityBar.background": "#040306",
-    "activityBar.foreground": "#F3E8FF",
-    "activityBar.activeBorder": "#C084FC",
-    "titleBar.activeBackground": "#050408",
-    "titleBar.activeForeground": "#FFFFFF",
-    "titleBar.border": "#3B0764",
-    "statusBar.background": "#4C1D95",
-    "statusBar.foreground": "#FFFFFF",
-    "statusBar.noFolderBackground": "#3B0764",
-    "tab.activeBackground": "#190E29",
-    "tab.activeForeground": "#FFFFFF",
-    "tab.inactiveBackground": "#050408",
-    "tab.inactiveForeground": "#B794F4",
-    "tab.activeBorderTop": "#D8B4FE",
-    "panel.background": "#050408",
-    "panel.border": "#3B0764",
-    "terminal.background": "#040306",
-    "terminal.foreground": "#FFFFFF"
-  },
-  "editor.tokenColorCustomizations": {
-    "textMateRules": [
-      {
-        "scope": [
-          "keyword",
-          "storage.type",
-          "storage.modifier"
-        ],
-        "settings": {
-          "foreground": "#8000ff",
-          "fontStyle": "bold"
-        }
-      },
-      {
-        "scope": [
-          "entity.name.type",
-          "entity.name.class",
-          "support.class"
-        ],
-        "settings": {
-          "foreground": "#a857ff"
-        }
-      },
-      {
-        "scope": [
-          "entity.name.function",
-          "support.function"
-        ],
-        "settings": {
-          "foreground": "#b774ff"
-        }
-      },
-      {
-        "scope": [
-          "variable",
-          "parameter"
-        ],
-        "settings": {
-          "foreground": "#ff00cc"
-        }
-      },
-      {
-        "scope": [
-          "string"
-        ],
-        "settings": {
-          "foreground": "#F3E8FF"
-        }
-      },
-      {
-        "scope": [
-          "constant.numeric",
-          "constant.language"
-        ],
-        "settings": {
-          "foreground": "#A855F7"
-        }
-      },
-      {
-        "scope": [
-          "comment"
-        ],
-        "settings": {
-          "foreground": "#ffffff",
-          "fontStyle": "italic"
-        }
-      }
-    ]
-  }
+  "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable"
 }

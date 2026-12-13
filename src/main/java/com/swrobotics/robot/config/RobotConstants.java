@@ -1,21 +1,11 @@
 package com.swrobotics.robot.config;
 
-import com.ctre.phoenix6.CANBus;
+public class RobotConstants {
 
-/**
- * Global robot timing, CAN IDs, and logging settings.
- */
-public final class RobotConstants {
-    private RobotConstants() {}
-
-    public static final String kProjectName = "TankDrive2026";
-    public static final double kLoopPeriodSec = 0.02;
-
-    public static final boolean kEnableNT4Logging = true;
-    public static final boolean kEnableFileLogging = true;
-    public static final boolean kEnablePDPLogging = true;
-
-    public static final CANBus kRioCANBus = CANBus.roboRIO();
-    public static final int kScoringArmId = 5;
-    public static final int kPDPId = 50;
+    public static final double kMaxDriveSpeed = 3.0; // m/s
+    public static final double kMaxDriveAcceleration = 2.0; // m/s^2
+    public static final double kMaxDriveAngularSpeed = Math.PI; // rad/s
+    public static final double kMaxDriveAngularAcceleration = Math.PI; // rad/s^2
+    public static final double kTrackWidth = 0.6; // meters
+    
 }

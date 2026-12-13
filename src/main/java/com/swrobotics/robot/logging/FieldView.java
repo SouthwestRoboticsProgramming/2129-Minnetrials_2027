@@ -1,21 +1,25 @@
 package com.swrobotics.robot.logging;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import org.littletonrobotics.junction.Logger;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.FieldObject2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
- * Publishes robot Pose2d to AdvantageKit for AdvantageScope's 2D/3D Field tabs.
+ * View of the field and various objects on it for SmartDashboard. Used in both
+ * simulation and the real robot.
  */
 public final class FieldView {
-    private FieldView() {}
+    private static final Field2d field = new Field2d();
+
+    public static final FieldObject2d robotPose = field.getRobotObject();
+    public static final FieldObject2d visionEstimates = field.getObject("Vision estimates");
+    public static final FieldObject2d pathPlannerPath = field.getObject("PathPlanner path");
+    public static final FieldObject2d pathPlannerSetpoint = field.getObject("PathPlanner setpoint");
 
     /**
-     * Records the current robot pose to AdvantageKit.
-     *
-     * @param robotPose current robot Pose2d
+     * Adds the field view to SmartDashboard
      */
-    public static void publishRobotPose(Pose2d robotPose) {
-        Logger.recordOutput("Drive/Pose", robotPose);
-        Logger.recordOutput("Field/RobotPose", robotPose);
+    public static void publish() {
+        SmartDashboard.putData("Field View", field);
     }
 }
