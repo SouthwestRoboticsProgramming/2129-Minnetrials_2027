@@ -10,26 +10,19 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
-
 public final class ControlBoard extends SubsystemBase {
 
-    /*  
-    *
-    * Controller Layout:
-    *
-    * Driver:
-    * 
-    * Right stick - turn
-    * left stick - forward/backward
-    * 
-    * Operator:
-    * 
-    * A - Arm Score Cookie
-    * B - Arm Score Milk
-    * X - Arm Stow
-    * Y - Arm Origin
-    *
-    */
+    /*
+     * Controller Layout:
+     * Driver:
+     * - Left stick Y  : Forward / Backward
+     * - Right stick X : Turn
+     * - Right Bumper  : Fast Drive Mode (hold)
+     * - B             : Arm Score Cookie + Slow Drive Mode (hold)
+     * - X             : Arm Score Milk + Slow Drive Mode (hold)
+     * - A             : Arm Stow
+     * - Y             : Arm Home / Origin
+     */
 
     private final NTEntry<Double> driverDeadband =
             new NTDouble("Controls/DriverDeadband", 0.1).setPersistent();
@@ -48,30 +41,26 @@ public final class ControlBoard extends SubsystemBase {
         tester = new CommandXboxController(IOAllocation.TESTER_CONTROLLER_PORT);
 
         configureControls();
-
     }
 
     private void configureControls() {
-
         robot.drive.setDefaultCommand(
                 robot.drive.arcadeDrive(
-                        () -> MathUtil.applyDeadband(
-                                driver.getLeftY(),
-                                driverDeadband.get()),
-                        () -> MathUtil.applyDeadband(
-                                driver.getRightX(),
-                                driverDeadband.get())));
+                        () -> MathUtil.applyDeadband(-driver.getLeftY(), driverDeadband.get()),
+                        () -> MathUtil.applyDeadband(driver.getRightX(), driverDeadband.get()),
+                        () -> driver.rightBumper().getAsBoolean(),
+                        () -> robot.scoringArm.isScoring() || driver.y().getAsBoolean()));
 
-        driver.b().onTrue(robot.scoringArm.commandSetState(ScoringArmSubsystem.State.SCORE_COOKIE));
-        driver.x().onTrue(robot.scoringArm.commandSetState(ScoringArmSubsystem.State.SCORE_MILK));
-        driver.a().onTrue(robot.scoringArm.commandSetState(ScoringArmSubsystem.State.STOWING));
+        // Scoring requires holding the button down; releasing automatically stows the arm
+        operator.b().whileTrue(robot.scoringArm.commandHoldState(ScoringArmSubsystem.State.SCORE_COOKIE_HIGH));
+        operator.y().whileTrue(robot.scoringArm.commandHoldState(ScoringArmSubsystem.State.SCORE_COOKIE_LOW));
+        operator.x().whileTrue(robot.scoringArm.commandHoldState(ScoringArmSubsystem.State.SCORE_MILK));
 
-
-
+        
     }
-
 
     @Override
     public void periodic() {
-    }
+
+}
 }

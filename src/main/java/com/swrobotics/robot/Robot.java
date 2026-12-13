@@ -7,31 +7,53 @@ package com.swrobotics.robot;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
-public class Robot extends TimedRobot {
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+
+public class Robot extends LoggedRobot {
   private static final Queue<Runnable> mainThreadOperations = new ConcurrentLinkedQueue<>();
 
-      public static void runOnMainThread(Runnable runnable) {
-        mainThreadOperations.add(runnable);
-    }
-  private Command m_autonomousCommand;
+  public static void runOnMainThread(Runnable runnable) {
+    mainThreadOperations.add(runnable);
+  }
 
+  private Command m_autonomousCommand;
   private final RobotContainer m_robotContainer;
 
   public Robot() {
+    // Configure AdvantageKit data sinks before constructing subsystems
+    Logger.recordMetadata("ProjectName", "SWRobo2026");
+
+    if (isReal()) {
+      Logger.addDataReceiver(new WPILOGWriter());
+      Logger.addDataReceiver(new NT4Publisher());
+    } else {
+      Logger.addDataReceiver(new NT4Publisher());
+    }
+
+    Logger.start();
     m_robotContainer = new RobotContainer();
   }
 
   @Override
   public void robotPeriodic() {
+    Runnable operation;
+    while ((operation = mainThreadOperations.poll()) != null) {
+      operation.run();
+    }
+
     CommandScheduler.getInstance().run();
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledInit() {
+    m_robotContainer.disabledInit();
+  }
 
   @Override
   public void disabledPeriodic() {}
